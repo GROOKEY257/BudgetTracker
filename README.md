@@ -22,10 +22,10 @@ The Expense class stores each expense's amount, name, category, and date. The Ex
 
 - **Language:** Java
 - **Libraries / APIs:** Java standard library only:
-  - `java.util.Scanner` for command-line input
-  - `java.util.ArrayList`, `HashMap`, and `Map` for storing and organizing expenses
-  - `java.time.LocalDate`, `YearMonth`, and `DateTimeParseException` for dates and month-based calculations
-  - `java.io.FileReader`, `FileWriter`, `BufferedReader`, and `IOException` for file persistence
+    - `java.util.Scanner` for command-line input
+    - `java.util.ArrayList`, `HashMap`, and `Map` for storing and organizing expenses
+    - `java.time.LocalDate`, `YearMonth`, and `DateTimeParseException` for dates and month-based calculations
+    - `java.io.FileReader`, `FileWriter`, `BufferedReader`, and `IOException` for file persistence
 - **External tools:** Git, GitHub, and IntelliJ IDEA
 - **Data storage:** Local CSV files (`expenses.csv` and `budget.csv`)
 

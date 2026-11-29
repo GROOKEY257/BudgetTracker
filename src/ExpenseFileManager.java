@@ -6,18 +6,18 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 /**
- * Handles saving and loading expenses and the monthly budget
- * using CSV files.
+ * Handles saving and loading expenses and monthly budget information.
+ * Uses CSV files to preserve user data between application sessions.
  */
 public class ExpenseFileManager {
 
-    //Names of the files used to store expenses and the budget
+    //Keep file names centralized so all file operations use the same locations
     private static String file_name = "expenses.csv";
     private static String budget_file = "budget.csv";
 
     /**
      * Saves all expenses to the expenses CSV file.
-     * Rewrites the file with the current list of expenses.
+     * Replaces the previous contents with the current expense list.
      *
      * @param expenses the list of expenses to save
      */
@@ -25,10 +25,9 @@ public class ExpenseFileManager {
         try {
             FileWriter writer = new FileWriter(file_name);
 
-            //Write the column headers
+            //Keep column names in the first row so the CSV is easier to inspect manually.
             writer.write("Amount,Name,Category,Date\n");
 
-            //Write each expense to the file
             for (Expense expense : expenses) {
                 writer.write(expense.toCSV() + "\n");
             }
@@ -51,20 +50,19 @@ public class ExpenseFileManager {
         try {
             BufferedReader reader = new BufferedReader(new FileReader(file_name));
 
-            //Skip the column headers
+            //The first row contains column names, not actual data
             String line = reader.readLine();
 
-            //Read each expense from the file
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split(",", -1);
 
-                //Convert the saved information into the correct data types
+                //CSV values are stored as text, so numeric and date fields must be
+                //parsed before creating Expense objects
                 double amount = Double.parseDouble(data[0]);
                 String name = data[1];
                 String category = data[2];
                 LocalDate date = LocalDate.parse(data[3]);
 
-                //Create an Expense object and add it to the list
                 Expense expense = new Expense(amount, name, category, date);
                 expenses.add(expense);
             }
@@ -72,7 +70,7 @@ public class ExpenseFileManager {
             reader.close();
 
         } catch (IOException e) {
-
+            System.out.println("No saved expenses found or unable to read expenses file.");
         }
 
         return expenses;
@@ -87,7 +85,6 @@ public class ExpenseFileManager {
         try {
             FileWriter writer = new FileWriter(budget_file);
 
-            //Write the budget header and amount
             writer.write("MonthlyBudget\n");
             writer.write(budget + "\n");
 
@@ -109,10 +106,9 @@ public class ExpenseFileManager {
         try {
             BufferedReader reader = new BufferedReader(new FileReader(budget_file));
 
-            //Skip the header
+            //The first row identifies the value stored in the budget file
             reader.readLine();
 
-            //Read the saved budget amount
             String line = reader.readLine();
 
             if (line != null) {
@@ -122,7 +118,7 @@ public class ExpenseFileManager {
             reader.close();
 
         } catch (IOException e) {
-
+            System.out.println("No saved budget found or unable to read budget file.");
         }
 
         return budget;

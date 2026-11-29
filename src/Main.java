@@ -1,4 +1,3 @@
-
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.time.LocalDate;
@@ -8,8 +7,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Main class for the Budget Tracker application.
- * Allows users to add, view, edit, and compare expenses, as well as manage their monthly budget.
+ * Runs the Budget Tracker application and handles the main menu.
+ * Expenses and the monthly budget are loaded from files so that
+ * the user's information is available between program runs.
  */
 public class Main {
     public static void main(String[] args) {
@@ -21,12 +21,10 @@ public class Main {
 
         boolean running = true;
 
-        //Display the welcome message
         System.out.println("================================");
         System.out.println("     Welcome to Budget Tracker");
         System.out.println("================================");
 
-        //Continue displaying the menu until the user chooses to exit
         while (running) {
             System.out.println("\nSelect an Option:");
             System.out.println("1. Add Expense");
@@ -39,7 +37,6 @@ public class Main {
             System.out.println("8. Exit");
             System.out.print("Enter your choice: ");
 
-            //Get and validate the user's menu selection
             String choiceInput = input.nextLine();
             int choice = 0;
 
@@ -89,7 +86,6 @@ public class Main {
 
                     String category = "";
 
-                    //Make sure the expense category is not empty
                     while (category.trim().isEmpty()) {
                         System.out.print("Enter category: ");
                         category = input.nextLine();
@@ -107,6 +103,7 @@ public class Main {
                         System.out.print("Enter date (YYYY-MM-DD): ");
                         String dateInput = input.nextLine();
 
+                        // LocalDate.parse() rejects dates that do not follow the expected date format.
                         try {
                             date = LocalDate.parse(dateInput);
                             validDate = true;
@@ -115,7 +112,8 @@ public class Main {
                         }
                     }
 
-                    //Create the expense, add it to the list, and save the updated list
+                    //Create the expense, add it to the list, and save the updated list immediately so
+                    //it is not lost when the program finishes
                     Expense expense = new Expense(amount, name, category, date);
                     expenses.add(expense);
                     ExpenseFileManager.saveExpenses(expenses);
@@ -130,7 +128,6 @@ public class Main {
                     if (expenses.isEmpty()) {
                         System.out.println("No expenses recorded.");
                     } else {
-                        //Display each expense with its list number
                         for (int i = 0; i < expenses.size(); i++) {
                             System.out.println((i + 1) + ". " + expenses.get(i));
                         }
@@ -160,7 +157,7 @@ public class Main {
                         }
                     }
 
-                    //Update the budget and save it to the file
+                    //Update the budget and save it to the file so it stays for the next run
                     monthlyBudget = newBudget;
                     ExpenseFileManager.saveBudget(monthlyBudget);
 
@@ -225,7 +222,6 @@ public class Main {
             }
         }
 
-        //Close the Scanner when the program ends
         input.close();
     }
 
@@ -257,7 +253,6 @@ public class Main {
     public static double getMonthlyTotal(ArrayList<Expense> expenses, YearMonth month) {
         double total = 0;
 
-        //Add the amount of each expense that belongs to the selected month
         for (Expense e : expenses) {
             if (YearMonth.from(e.getDate()).equals(month)) {
                 total += e.getAmount();
@@ -274,10 +269,9 @@ public class Main {
      * @param month the month to display the category breakdown for
      */
     public static void showCategoryBreakdown(ArrayList<Expense> expenses, YearMonth month) {
-        //Store each category and its total spending in a HashMap
+        //A HashMap allows expenses with the same category to share one running total.
         HashMap<String, Double> categories = new HashMap<>();
 
-        //Go through the expenses and group their amounts by category
         for (Expense e : expenses) {
             if (YearMonth.from(e.getDate()).equals(month)) {
                 String category = e.getCategory();
@@ -296,7 +290,6 @@ public class Main {
         if (categories.isEmpty()) {
             System.out.println("No expenses recorded for this month.");
         } else {
-            //Display the total spending for each category
             for (Map.Entry<String, Double> entry : categories.entrySet()) {
                 System.out.printf("%s: $%.2f%n", entry.getKey(), entry.getValue());
             }
@@ -305,13 +298,13 @@ public class Main {
 
     /**
      * Allows the user to select and edit an existing expense.
-     * The user can update the name, amount, category, and date.
+     * Pressing Enter without entering a replacement value keeps the original information.
      *
      * @param input Scanner used to read the user's input
      * @param expenses the list of expenses that can be edited
      */
     public static void editExpense(Scanner input, ArrayList<Expense> expenses) {
-        //Check whether there are any expenses to edit
+        //Editing is not possible until at least one expense has been recorded.
         if (expenses.isEmpty()) {
             System.out.println("There are no expenses to edit.");
             return;
@@ -324,13 +317,11 @@ public class Main {
             System.out.println((i + 1) + ". " + expenses.get(i));
         }
 
-        //Ask the user which expense they want to edit
         System.out.print("Enter the number of the expense to edit: ");
         String selection = input.nextLine();
 
         int expenseNumber;
 
-        //Convert the selection into an integer
         try {
             expenseNumber = Integer.parseInt(selection);
         } catch (NumberFormatException e) {
@@ -338,26 +329,23 @@ public class Main {
             return;
         }
 
-        //Make sure the selected number matches an existing expense
         if (expenseNumber < 1 || expenseNumber > expenses.size()) {
             System.out.println("Invalid expense number.");
             return;
         }
 
-        //Get the selected expense from the ArrayList
         Expense selectedExpense = expenses.get(expenseNumber - 1);
 
         System.out.println("Press Enter to keep the current value.");
 
-        //Get a new name if the user wants to change it
         System.out.print("Enter new name (" + selectedExpense.getName() + "): ");
         String newName = input.nextLine();
 
+        //Empty input means the user wants to keep the existing name.
         if (!newName.trim().isEmpty()) {
             selectedExpense.setName(newName);
         }
 
-        //Get a new amount if the user wants to change it
         System.out.print("Enter new amount (" + selectedExpense.getAmount() + "): ");
         String newAmount = input.nextLine();
 
@@ -365,7 +353,7 @@ public class Main {
             try {
                 double amount = Double.parseDouble(newAmount);
 
-                //Validate the new amount before updating the expense
+                //Only replace the original amount if the new value meets the same currency rules as a new expense.
                 if (amount > 0 && newAmount.matches("\\d+(\\.\\d{1,2})?")) {
                     selectedExpense.setAmount(amount);
                 } else {
@@ -376,7 +364,6 @@ public class Main {
             }
         }
 
-        //Get a new category if the user wants to change it
         System.out.print("Enter new category (" + selectedExpense.getCategory() + "): ");
         String newCategory = input.nextLine();
 
@@ -384,7 +371,6 @@ public class Main {
             selectedExpense.setCategory(newCategory);
         }
 
-        //Get a new date if the user wants to change it
         System.out.print("Enter new date (" + selectedExpense.getDate() + "): ");
         String newDate = input.nextLine();
 
@@ -397,7 +383,7 @@ public class Main {
             }
         }
 
-        //Save the updated expense list to the CSV file
+        //Save the updated expense list to the CSV file so they are preserved between runs
         ExpenseFileManager.saveExpenses(expenses);
 
         System.out.println("Expense updated successfully!");
