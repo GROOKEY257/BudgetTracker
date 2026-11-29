@@ -2,7 +2,7 @@
 
 A Java command-line budgeting application for recording expenses, managing a monthly budget, and reviewing spending by month and category.
 
-## Project Goal
+## The Problem
 
 The goal of this project is to create a free personal budgeting app that helps users keep track of their spending without requiring a paid subscription. Many budgeting apps put useful features behind subscriptions, so this project aims to provide a free alternative for users to manage their expenses and monthly budgets.
 
@@ -34,6 +34,10 @@ The Expense class stores each expense's amount, name, category, and date. The Ex
 ### Prerequisites
 
 Install a Java Development Kit version 8 or newer. Verify that both the Java compiler and runtime are available:
+
+- [Download Oracle JDK](https://www.oracle.com/java/technologies/downloads/)
+
+- [Oracle JDK Installation Guide](https://docs.oracle.com/en/java/javase/27/install/overview-jdk-installation.html )
 
 ```bash
 java -version
@@ -88,10 +92,28 @@ Enter category: Food
 Enter date (YYYY-MM-DD): 2026-11-20
 Expense added successfully!
 
+Select an Option:
+1. Add Expense
+2. View Expenses
+3. Set Monthly Budget
+4. View Remaining Budget
+5. Monthly Spending Summary
+6. Category Breakdown
+7. Edit Existing Expense
+8. Exit
 Enter your choice: 3
 Enter your monthly budget: 500
 Monthly budget saved successfully!
 
+Select an Option:
+1. Add Expense
+2. View Expenses
+3. Set Monthly Budget
+4. View Remaining Budget
+5. Monthly Spending Summary
+6. Category Breakdown
+7. Edit Existing Expense
+8. Exit
 Enter your choice: 4
 
 Monthly Budget: $500.00
@@ -128,3 +150,10 @@ To see all menu options, start the program and select options 1–8. For monthly
 - [x] Generate a spending total for a selected month.
 - [x] Display spending totals grouped by category for a selected month.
 - [x] Edit an existing expense and save the changes.
+- [ ] Compare monthly spending
+- [ ] Income tracking
+- [ ] Savings goals
+
+## Demo
+
+[Budget Tracker Demo](https://youtu.be/U2T2IZpR58Y)
